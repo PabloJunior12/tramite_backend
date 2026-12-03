@@ -276,17 +276,38 @@ class ProcedureCreateSerializer(serializers.Serializer):
 
         if is_virtual:
 
+            required_fields = {
+                "sender_dni": "El DNI del remitente es obligatorio.",
+                "sender_name": "El nombre del remitente es obligatorio.",
+                "sender_address": "La dirección del remitente es obligatoria.",
+                "sender_phone": "El teléfono del remitente es obligatorio.",
+                "sender_email": "El correo del remitente es obligatorio.",
+                "department": "El departamento es obligatorio.",
+                "province": "La provincia es obligatoria.",
+                "district": "El distrito es obligatorio.",
+            }
+
+            errors = {}
+
+            for field, message in required_fields.items():
+                value = data.get(field)
+
+                if value is None or (isinstance(value, str) and not value.strip()):
+                    errors[field] = message
+
+            if errors:
+                raise serializers.ValidationError(errors)
+
             files = request.FILES.getlist("files")
 
             if not files:
                 raise serializers.ValidationError({
-                    "error": "Debe adjuntar al menos un archivo."
+                    "files": "Debe adjuntar al menos un archivo."
                 })
 
             for file in files:
                 try:
                     validate_procedure_file(file)
-
                 except ValidationError as e:
                     raise serializers.ValidationError({
                         "files": str(e)
