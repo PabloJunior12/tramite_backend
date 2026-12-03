@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.utils.timezone import now
 from django.conf import settings
 from django.db import transaction
+from django.core.exceptions import ValidationError
 from apps.user.models import User
 from .utils import send_procedure_rejected_email
 
@@ -15,7 +16,7 @@ from .models import (
 )
 
 from .utils import calculate_due_date, generate_procedure_code, get_next_sequence, get_virtual_areas, resolve_sequence_agency, check_schedule, ScheduleResult, generate_unique_tracking_code
-    
+from .file_validators import validate_procedure_file
 
 import os
 import logging
@@ -267,20 +268,32 @@ class ProcedureCreateSerializer(serializers.Serializer):
     # Flags
     is_virtual = serializers.BooleanField(default=False)
 
+
     def validate(self, data):
 
         request = self.context.get("request")
         is_virtual = data.get("is_virtual", False)
 
         if is_virtual:
+
             files = request.FILES.getlist("files")
 
             if not files:
                 raise serializers.ValidationError({
-                    "error": "Debe adjuntar al menos un archivo cuando el trámite es virtual."
+                    "error": "Debe adjuntar al menos un archivo."
                 })
 
+            for file in files:
+                try:
+                    validate_procedure_file(file)
+
+                except ValidationError as e:
+                    raise serializers.ValidationError({
+                        "files": str(e)
+                    })
+
         return data
+
     
     @transaction.atomic
     def create(self, validated_data):

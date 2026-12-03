@@ -17,6 +17,7 @@ urlpatterns = [
 
     path("global-backup/", GlobalBackupView.as_view()),
     path("global-backup/<int:backup_id>/download/", GlobalBackupDownloadView.as_view()),
+    
     path("check-schedule/", CheckScheduleAPIView.as_view()),
 
     path("departments/", DepartmentListAPIView.as_view()),

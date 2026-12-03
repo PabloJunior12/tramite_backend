@@ -27,7 +27,6 @@ import os
 
 from .utils import generar_qr_base64, preview_procedure_code, ProcedureFilter, PendingFlowFilter, send_procedure_email, send_procedure_rejected_email, get_flow_status_display, get_flow_global_status_display, check_schedule, ScheduleResult
 
-
 class CustomPagination(PageNumberPagination):
 
     page_size = 5  # Número de registros por página
